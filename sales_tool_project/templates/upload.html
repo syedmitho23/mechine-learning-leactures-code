@@ -1,0 +1,202 @@
+{% extends "base.html" %}
+
+{% block title %}Upload Data - Sales Analytics Tool{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <div class="card shadow-lg">
+                <div class="card-header bg-primary text-white text-center py-4">
+                    <h2 class="mb-0"><i class="bi bi-cloud-upload"></i> Upload Sales Data</h2>
+                </div>
+                <div class="card-body p-5">
+                    <p class="text-muted text-center mb-4">
+                        Upload a CSV file with your sales data. The system will automatically clean and process it.
+                    </p>
+
+                    <form method="POST" enctype="multipart/form-data" id="uploadForm">
+                        <div class="mb-4">
+                            <label for="fileInput" class="form-label fw-bold">Select CSV File</label>
+                            <div class="input-group">
+                                <input type="file" class="form-control" id="fileInput" name="file" accept=".csv" required>
+                                <button class="btn btn-primary" type="submit">
+                                    <i class="bi bi-upload"></i> Upload & Clean
+                                </button>
+                            </div>
+                            <small class="form-text text-muted mt-2">
+                                <i class="bi bi-info-circle"></i> 
+                                Select a CSV file. Maximum file size: 16MB
+                            </small>
+                        </div>
+
+                        <div id="fileInfo" style="display: none;" class="mb-4 p-3 bg-light border border-info rounded">
+                            <h6>File Information</h6>
+                            <p><strong>File Name:</strong> <span id="fileName"></span></p>
+                            <p><strong>File Size:</strong> <span id="fileSize"></span></p>
+                        </div>
+
+                        <div id="processingStatus" style="display: none;" class="mb-4 p-3 bg-light border border-warning rounded">
+                            <div class="spinner-border spinner-border-sm me-2" role="status">
+                                <span class="visually-hidden">Processing...</span>
+                            </div>
+                            <span id="statusText">Processing your file...</span>
+                        </div>
+                    </form>
+
+                    <hr class="my-5">
+
+                    <h5 class="mb-3">📋 Expected CSV Format</h5>
+                    <p class="text-muted">Your CSV file should contain the following columns:</p>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-striped">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Column Name</th>
+                                    <th>Type</th>
+                                    <th>Example</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><code>Transaction_ID</code></td>
+                                    <td>String</td>
+                                    <td>S001</td>
+                                </tr>
+                                <tr>
+                                    <td><code>Date</code></td>
+                                    <td>Date (YYYY-MM-DD)</td>
+                                    <td>2026-01-05</td>
+                                </tr>
+                                <tr>
+                                    <td><code>Category</code></td>
+                                    <td>String</td>
+                                    <td>Electronics, Furniture, Clothing</td>
+                                </tr>
+                                <tr>
+                                    <td><code>Product</code></td>
+                                    <td>String</td>
+                                    <td>Laptop, Chair, Shirt</td>
+                                </tr>
+                                <tr>
+                                    <td><code>Quantity</code></td>
+                                    <td>Integer</td>
+                                    <td>5</td>
+                                </tr>
+                                <tr>
+                                    <td><code>Price</code></td>
+                                    <td>Number</td>
+                                    <td>1200.00</td>
+                                </tr>
+                                <tr>
+                                    <td><code>Customer_Age</code></td>
+                                    <td>Integer</td>
+                                    <td>35</td>
+                                </tr>
+                                <tr>
+                                    <td><code>Customer_Name</code></td>
+                                    <td>String</td>
+                                    <td>John Smith</td>
+                                </tr>
+                                <tr>
+                                    <td><code>Region</code></td>
+                                    <td>String</td>
+                                    <td>North, South, East, West</td>
+                                </tr>
+                                <tr>
+                                    <td><code>Status</code></td>
+                                    <td>String</td>
+                                    <td>Completed, Pending</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <hr class="my-5">
+
+                    <h5 class="mb-3">✨ Data Cleaning Features</h5>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <h6><i class="bi bi-check-circle-fill text-success"></i> Remove Duplicates</h6>
+                                <p class="text-muted small">Automatically removes duplicate transaction records</p>
+                            </div>
+                            <div class="mb-3">
+                                <h6><i class="bi bi-check-circle-fill text-success"></i> Handle Missing Values</h6>
+                                <p class="text-muted small">Fills missing data intelligently with median and mode values</p>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <h6><i class="bi bi-check-circle-fill text-success"></i> Convert Data Types</h6>
+                                <p class="text-muted small">Ensures correct data types for analysis</p>
+                            </div>
+                            <div class="mb-3">
+                                <h6><i class="bi bi-check-circle-fill text-success"></i> Clean Strings</h6>
+                                <p class="text-muted small">Standardizes text data and removes anomalies</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sample Data Download -->
+            <div class="card mt-4">
+                <div class="card-header bg-info text-white">
+                    <i class="bi bi-download"></i> Download Sample File
+                </div>
+                <div class="card-body">
+                    <p class="mb-3">Need help getting started? Download our sample sales data file with the correct format.</p>
+                    <button class="btn btn-info" onclick="downloadSampleCSV()">
+                        <i class="bi bi-download"></i> Download Sample CSV
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// File info display
+document.getElementById('fileInput').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (file) {
+        document.getElementById('fileName').textContent = file.name;
+        document.getElementById('fileSize').textContent = (file.size / 1024).toFixed(2) + ' KB';
+        document.getElementById('fileInfo').style.display = 'block';
+    }
+});
+
+// Form submission
+document.getElementById('uploadForm').addEventListener('submit', function(e) {
+    const fileInput = document.getElementById('fileInput');
+    const processingStatus = document.getElementById('processingStatus');
+    
+    if (!fileInput.files[0]) {
+        e.preventDefault();
+        alert('Please select a file');
+        return;
+    }
+    
+    processingStatus.style.display = 'block';
+});
+
+// Download sample CSV
+function downloadSampleCSV() {
+    const csv = `Transaction_ID,Date,Category,Product,Quantity,Price,Customer_Age,Customer_Name,Region,Status
+S001,2026-01-05,Electronics,Laptop,1,1200,35,John Smith,North,Completed
+S002,2026-01-06,Electronics,Phone,2,800,28,Jane Doe,South,Completed
+S003,2026-01-07,Furniture,Chair,5,150,45,Bob Johnson,East,Pending
+S004,2026-01-08,Clothing,Shirt,10,50,32,Alice Wilson,West,Completed
+S005,2026-01-09,Electronics,Tablet,3,500,55,Mike Wilson,West,Completed`;
+    
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'sample_sales_data.csv';
+    a.click();
+    window.URL.revokeObjectURL(url);
+}
+</script>
+{% endblock %}

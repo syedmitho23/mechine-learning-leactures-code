@@ -1,0 +1,345 @@
+{% extends "base.html" %}
+
+{% block title %}Data Browser - Sales Analytics Tool{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="display-5 mb-2">
+                <i class="bi bi-table"></i> Data Browser
+            </h1>
+            <p class="text-muted">Search, filter, and explore your sales data</p>
+        </div>
+    </div>
+
+    <!-- Filter Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <i class="bi bi-funnel"></i> Advanced Filters
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <label for="categoryFilter" class="form-label">Category</label>
+                            <select id="categoryFilter" class="form-select">
+                                <option value="">All Categories</option>
+                                {% for category in categories %}
+                                <option value="{{ category }}">{{ category }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="statusFilter" class="form-label">Status</label>
+                            <select id="statusFilter" class="form-select">
+                                <option value="">All Status</option>
+                                {% for status in statuses %}
+                                <option value="{{ status }}">{{ status }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="startDate" class="form-label">Start Date</label>
+                            <input type="date" id="startDate" class="form-control">
+                        </div>
+                        <div class="col-md-3">
+                            <label for="endDate" class="form-label">End Date</label>
+                            <input type="date" id="endDate" class="form-control">
+                        </div>
+                    </div>
+                    <div class="row g-3 mt-2">
+                        <div class="col-md-6">
+                            <button class="btn btn-primary w-100" onclick="applyFilters()">
+                                <i class="bi bi-search"></i> Apply Filters
+                            </button>
+                        </div>
+                        <div class="col-md-6">
+                            <button class="btn btn-secondary w-100" onclick="resetFilters()">
+                                <i class="bi bi-arrow-counterclockwise"></i> Reset
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <i class="bi bi-search"></i> Quick Search
+                </div>
+                <div class="card-body">
+                    <div class="row g-2">
+                        <div class="col-md-6">
+                            <div class="input-group">
+                                <input type="text" id="searchQuery" class="form-control" placeholder="Search product name...">
+                                <button class="btn btn-info" onclick="searchProducts()">
+                                    <i class="bi bi-search"></i> Search
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="input-group">
+                                <input type="text" id="customerSearch" class="form-control" placeholder="Search customer name...">
+                                <button class="btn btn-info" onclick="searchCustomers()">
+                                    <i class="bi bi-search"></i> Search
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Data Table Section -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+                    <span><i class="bi bi-table"></i> Sales Data</span>
+                    <span id="recordCount" class="badge bg-light text-dark">0 records</span>
+                </div>
+                <div class="card-body p-0">
+                    <div id="tableLoading" class="loading p-4 text-center">
+                        <div class="spinner-border" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                        <p class="mt-2">Loading data...</p>
+                    </div>
+                    <div class="table-responsive" id="tableContainer" style="display: none;">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light sticky-top">
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Category</th>
+                                    <th>Product</th>
+                                    <th>Customer</th>
+                                    <th>Qty</th>
+                                    <th>Price</th>
+                                    <th>Age</th>
+                                    <th>Region</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dataTableBody">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="card-footer text-center">
+                    <button class="btn btn-sm btn-outline-primary" onclick="loadMoreData()">
+                        <i class="bi bi-chevron-down"></i> Load More
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let currentPage = 1;
+let currentFilters = {};
+
+// Load initial data
+document.addEventListener('DOMContentLoaded', function() {
+    loadTableData();
+});
+
+function loadTableData(append = false) {
+    document.getElementById('tableLoading').style.display = append ? 'none' : 'block';
+    
+    axios.get(`/api/data-table?page=${currentPage}`)
+        .then(response => {
+            document.getElementById('tableLoading').style.display = 'none';
+            document.getElementById('tableContainer').style.display = 'block';
+            
+            const tbody = document.getElementById('dataTableBody');
+            if (!append) tbody.innerHTML = '';
+            
+            response.data.data.forEach(row => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${new Date(row.Date).toLocaleDateString()}</td>
+                    <td><span class="badge bg-primary">${row.Category}</span></td>
+                    <td>${row.Product}</td>
+                    <td>${row.Customer_Name}</td>
+                    <td>${row.Quantity}</td>
+                    <td>$${row.Price.toFixed(2)}</td>
+                    <td>${Math.round(row.Customer_Age)}</td>
+                    <td>${row.Region}</td>
+                    <td>
+                        <span class="badge ${row.Status === 'Completed' ? 'bg-success' : 'bg-warning'}">
+                            ${row.Status}
+                        </span>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+            
+            document.getElementById('recordCount').textContent = response.data.total + ' records';
+        })
+        .catch(error => {
+            console.error('Error loading data:', error);
+            document.getElementById('tableLoading').innerHTML = '<p class="text-danger">Error loading data</p>';
+        });
+}
+
+function loadMoreData() {
+    currentPage++;
+    loadTableData(true);
+}
+
+function applyFilters() {
+    currentPage = 1;
+    currentFilters = {
+        category: document.getElementById('categoryFilter').value,
+        start_date: document.getElementById('startDate').value,
+        end_date: document.getElementById('endDate').value,
+        status: document.getElementById('statusFilter').value
+    };
+    
+    document.getElementById('tableLoading').style.display = 'block';
+    
+    axios.post('/api/filter', currentFilters)
+        .then(response => {
+            document.getElementById('tableLoading').style.display = 'none';
+            document.getElementById('tableContainer').style.display = 'block';
+            
+            const tbody = document.getElementById('dataTableBody');
+            tbody.innerHTML = '';
+            
+            response.data.data.forEach(row => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${new Date(row.Date).toLocaleDateString()}</td>
+                    <td><span class="badge bg-primary">${row.Category}</span></td>
+                    <td>${row.Product}</td>
+                    <td>${row.Customer_Name}</td>
+                    <td>${row.Quantity}</td>
+                    <td>$${row.Price.toFixed(2)}</td>
+                    <td>${Math.round(row.Customer_Age)}</td>
+                    <td>${row.Region}</td>
+                    <td>
+                        <span class="badge ${row.Status === 'Completed' ? 'bg-success' : 'bg-warning'}">
+                            ${row.Status}
+                        </span>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+            
+            document.getElementById('recordCount').textContent = response.data.record_count + ' records';
+        })
+        .catch(error => {
+            console.error('Error applying filters:', error);
+            alert('Error applying filters');
+        });
+}
+
+function resetFilters() {
+    document.getElementById('categoryFilter').value = '';
+    document.getElementById('statusFilter').value = '';
+    document.getElementById('startDate').value = '';
+    document.getElementById('endDate').value = '';
+    currentPage = 1;
+    currentFilters = {};
+    loadTableData();
+}
+
+function searchProducts() {
+    const query = document.getElementById('searchQuery').value;
+    if (!query) {
+        alert('Enter a product name');
+        return;
+    }
+    
+    document.getElementById('tableLoading').style.display = 'block';
+    
+    axios.post('/api/search', {query: query, type: 'product'})
+        .then(response => {
+            document.getElementById('tableLoading').style.display = 'none';
+            document.getElementById('tableContainer').style.display = 'block';
+            
+            const tbody = document.getElementById('dataTableBody');
+            tbody.innerHTML = '';
+            
+            response.data.results.forEach(row => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${new Date(row.Date).toLocaleDateString()}</td>
+                    <td><span class="badge bg-primary">${row.Category}</span></td>
+                    <td><mark>${row.Product}</mark></td>
+                    <td>${row.Customer_Name}</td>
+                    <td>${row.Quantity}</td>
+                    <td>$${row.Price.toFixed(2)}</td>
+                    <td>${Math.round(row.Customer_Age)}</td>
+                    <td>${row.Region}</td>
+                    <td>
+                        <span class="badge ${row.Status === 'Completed' ? 'bg-success' : 'bg-warning'}">
+                            ${row.Status}
+                        </span>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+            
+            document.getElementById('recordCount').textContent = response.data.record_count + ' results';
+        })
+        .catch(error => {
+            console.error('Error searching:', error);
+            alert('Error searching products');
+        });
+}
+
+function searchCustomers() {
+    const query = document.getElementById('customerSearch').value;
+    if (!query) {
+        alert('Enter a customer name');
+        return;
+    }
+    
+    document.getElementById('tableLoading').style.display = 'block';
+    
+    axios.post('/api/search', {query: query, type: 'customer'})
+        .then(response => {
+            document.getElementById('tableLoading').style.display = 'none';
+            document.getElementById('tableContainer').style.display = 'block';
+            
+            const tbody = document.getElementById('dataTableBody');
+            tbody.innerHTML = '';
+            
+            response.data.results.forEach(row => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${new Date(row.Date).toLocaleDateString()}</td>
+                    <td><span class="badge bg-primary">${row.Category}</span></td>
+                    <td>${row.Product}</td>
+                    <td><mark>${row.Customer_Name}</mark></td>
+                    <td>${row.Quantity}</td>
+                    <td>$${row.Price.toFixed(2)}</td>
+                    <td>${Math.round(row.Customer_Age)}</td>
+                    <td>${row.Region}</td>
+                    <td>
+                        <span class="badge ${row.Status === 'Completed' ? 'bg-success' : 'bg-warning'}">
+                            ${row.Status}
+                        </span>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+            
+            document.getElementById('recordCount').textContent = response.data.record_count + ' results';
+        })
+        .catch(error => {
+            console.error('Error searching:', error);
+            alert('Error searching customers');
+        });
+}
+</script>
+{% endblock %}

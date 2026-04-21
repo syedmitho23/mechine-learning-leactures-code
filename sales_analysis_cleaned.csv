@@ -1,0 +1,22 @@
+Transaction_ID,Date,Category,Product,Quantity,Price,Customer_Age,Customer_Name,Region,Status,Total_Sales,Age_Group
+S001,2026-01-05,Electronics,Laptop,1,1200,35.0,John Smith,North,Completed,1200,26-35
+S002,2026-01-06,Electronics,Phone,2,800,28.0,Jane Doe,South,Completed,1600,26-35
+S003,2026-01-07,Furniture,Chair,5,150,45.0,Bob Johnson,East,Pending,750,36-45
+S004,2026-01-08,Clothing,Shirt,10,50,32.0,Unknown Customer,Unknown,Completed,500,26-35
+S005,2026-01-09,Electronics,Tablet,3,500,55.0,Mike Wilson,West,Completed,1500,45+
+S006,2026-01-10,Furniture,Desk,2,400,36.5,Sarah Lee,North,Completed,800,36-45
+S007,2026-01-11,Clothing,Jeans,8,80,41.0,Tom Brown,South,Completed,640,36-45
+S008,2026-01-12,Electronics,Headphones,4,150,29.0,Emily Davis,East,Completed,600,26-35
+S009,2026-01-13,Furniture,Bookshelf,1,250,36.5,Empty,West,Pending,250,36-45
+S010,2026-01-14,Electronics,Monitor,2,300,38.0,Alex Turner,North,Completed,600,36-45
+S001,2026-01-15,Electronics,Laptop,1,1200,35.0,John Smith,North,Completed,1200,26-35
+S011,2026-01-16,Clothing,Jacket,6,120,52.0,Rachel Green,South,Completed,720,45+
+S012,2026-01-17,Electronics,Keyboard,7,100,26.0,Chris White,East,Completed,700,26-35
+S013,2026-01-18,Furniture,Table,1,600,48.0,David Brown,West,Completed,600,45+
+S014,2026-01-19,Clothing,Shoes,12,90,36.5,Grace Lee,North,Pending,1080,36-45
+S015,2026-01-20,Electronics,Mouse,15,50,33.0,Oliver Jones,South,Completed,750,26-35
+S016,2026-01-21,Furniture,Sofa,1,1500,55.0,Patricia Martinez,East,Completed,1500,45+
+S017,2026-01-22,Electronics,USB Cable,20,15,27.0,Unknown Customer,Unknown,Completed,300,26-35
+S018,2026-01-23,Clothing,Sweater,5,70,44.0,Nathan Taylor,West,Completed,350,36-45
+S019,2026-01-24,Furniture,Cabinet,2,350,50.0,Sophia Anderson,North,Completed,700,45+
+S020,2026-01-25,Electronics,Speaker,3,200,31.0,Mason Davis,South,Completed,600,26-35

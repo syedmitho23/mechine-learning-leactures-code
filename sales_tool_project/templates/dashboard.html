@@ -1,0 +1,239 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Sales Analytics Tool{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="display-5 mb-2">
+                <i class="bi bi-speedometer2"></i> Sales Dashboard
+            </h1>
+            <p class="text-muted">Real-time sales analytics and business intelligence</p>
+        </div>
+    </div>
+
+    <!-- Quick Stats Section -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="stat-card">
+                <h3>${{ "%.2f"|format(stats.total_revenue) }}</h3>
+                <p>Total Revenue</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card">
+                <h3>{{ stats.total_transactions }}</h3>
+                <p>Total Transactions</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card">
+                <h3>${{ "%.2f"|format(stats.average_order_value) }}</h3>
+                <p>Average Order Value</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card">
+                <h3>{{ stats.total_quantity_sold }}</h3>
+                <p>Total Units Sold</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Additional Metrics -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="stat-card" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                <h3>{{ "%.1f"|format(stats.completion_rate) }}%</h3>
+                <p>Order Completion Rate</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                <h3>{{ stats.top_category }}</h3>
+                <p>Top Category</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
+                <h3>{{ "%.0f"|format(stats.avg_customer_age) }}</h3>
+                <p>Avg Customer Age</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts -->
+    <div class="row mb-4">
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <i class="bi bi-bar-chart"></i> Revenue by Category
+                </div>
+                <div class="card-body">
+                    <div class="chart-container">
+                        <canvas id="categoryChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <i class="bi bi-pie-chart"></i> Order Status Distribution
+                </div>
+                <div class="card-body">
+                    <div class="chart-container">
+                        <canvas id="statusChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Category Stats Table -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <i class="bi bi-table"></i> Category Performance
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Category</th>
+                                    <th>Total Orders</th>
+                                    <th>Total Revenue</th>
+                                    <th>Avg Order Value</th>
+                                    <th>Units Sold</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for category, stats_data in category_stats.items() %}
+                                <tr>
+                                    <td><strong>{{ category }}</strong></td>
+                                    <td>{{ stats_data.order_count }}</td>
+                                    <td>${{ "%.2f"|format(stats_data.total_revenue) }}</td>
+                                    <td>${{ "%.2f"|format(stats_data.avg_order_value) }}</td>
+                                    <td>{{ stats_data.quantity_sold }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI Recommendations Section -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <i class="bi bi-lightbulb"></i> AI Recommendations & Insights
+                </div>
+                <div class="card-body">
+                    {% if recommendations and recommendations.recommendations %}
+                        {% for rec in recommendations.recommendations %}
+                        <div class="recommendations">
+                            <p class="mb-0">{{ rec }}</p>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <p class="text-muted">No recommendations available yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Category Revenue Chart
+const categoryCtx = document.getElementById('categoryChart').getContext('2d');
+const categoryData = {
+    {% for category, stats_data in category_stats.items() %}
+        '{{ category }}': {{ stats_data.total_revenue }},
+    {% endfor %}
+};
+
+new Chart(categoryCtx, {
+    type: 'bar',
+    data: {
+        labels: Object.keys(categoryData),
+        datasets: [{
+            label: 'Revenue ($)',
+            data: Object.values(categoryData),
+            backgroundColor: [
+                'rgba(255, 99, 132, 0.7)',
+                'rgba(54, 162, 235, 0.7)',
+                'rgba(255, 206, 86, 0.7)',
+                'rgba(75, 192, 192, 0.7)',
+                'rgba(153, 102, 255, 0.7)'
+            ],
+            borderColor: [
+                'rgba(255, 99, 132, 1)',
+                'rgba(54, 162, 235, 1)',
+                'rgba(255, 206, 86, 1)',
+                'rgba(75, 192, 192, 1)',
+                'rgba(153, 102, 255, 1)'
+            ],
+            borderWidth: 2
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                display: false
+            }
+        },
+        scales: {
+            y: {
+                beginAtZero: true
+            }
+        }
+    }
+});
+
+// Status Distribution Chart
+const statusCtx = document.getElementById('statusChart').getContext('2d');
+const statusData = {
+    'Completed': {{ stats.completed_orders }},
+    'Pending': {{ stats.total_transactions - stats.completed_orders }}
+};
+
+new Chart(statusCtx, {
+    type: 'doughnut',
+    data: {
+        labels: Object.keys(statusData),
+        datasets: [{
+            data: Object.values(statusData),
+            backgroundColor: [
+                'rgba(39, 174, 96, 0.7)',
+                'rgba(230, 126, 34, 0.7)'
+            ],
+            borderColor: [
+                'rgba(39, 174, 96, 1)',
+                'rgba(230, 126, 34, 1)'
+            ],
+            borderWidth: 2
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                display: true,
+                position: 'bottom'
+            }
+        }
+    }
+});
+</script>
+{% endblock %}
